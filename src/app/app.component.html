@@ -1,0 +1,60 @@
+<main class="container">
+  <h1>CRUD de Tareas</h1>
+
+  <form class="task-form" (ngSubmit)="saveTask()">
+    <label>
+      Título
+      <input
+        name="title"
+        [(ngModel)]="formTask.title"
+        required
+        placeholder="Escribe el título"
+      />
+    </label>
+
+    <label>
+      Descripción
+      <textarea
+        name="description"
+        [(ngModel)]="formTask.description"
+        required
+        placeholder="Describe la tarea"
+      ></textarea>
+    </label>
+
+    <label class="checkbox">
+      <input type="checkbox" name="completed" [(ngModel)]="formTask.completed" />
+      Completada
+    </label>
+
+    <div class="actions">
+      <button type="submit">{{ editingTaskId === null ? 'Crear' : 'Actualizar' }}</button>
+      @if (editingTaskId !== null) {
+        <button type="button" (click)="cancelEdit()">Cancelar</button>
+      }
+    </div>
+  </form>
+
+  <section>
+    <h2>Listado</h2>
+    @if (tasks.length === 0) {
+      <p class="empty">No hay tareas registradas.</p>
+    } @else {
+      <ul class="task-list">
+        @for (task of tasks; track task.id) {
+          <li>
+            <div>
+              <strong>{{ task.title }}</strong>
+              <p>{{ task.description }}</p>
+              <small>Estado: {{ task.completed ? 'Completada' : 'Pendiente' }}</small>
+            </div>
+            <div class="row-actions">
+              <button type="button" (click)="editTask(task)">Editar</button>
+              <button type="button" (click)="deleteTask(task.id)">Eliminar</button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</main>
