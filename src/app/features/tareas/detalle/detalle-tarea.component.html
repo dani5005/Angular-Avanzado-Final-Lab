@@ -1,0 +1,137 @@
+<div class="detalle-tarea">
+
+  <!-- Cargando -->
+  @if (cargando()) {
+    <div class="detalle-tarea__loading">
+      <div class="spinner"></div>
+      <p>Cargando tarea...</p>
+    </div>
+  }
+
+  <!-- No encontrada -->
+  @else if (noEncontrada()) {
+    <div class="detalle-tarea__not-found">
+      <span class="not-found__icon">🔍</span>
+      <h2>Tarea no encontrada</h2>
+      <p>La tarea que buscas no existe o fue eliminada.</p>
+      <a routerLink="/tareas" class="btn btn--primario">← Volver al listado</a>
+    </div>
+  }
+
+  <!-- Detalle -->
+  @else if (tarea(); as t) {
+    <div class="detalle-tarea__content">
+
+      <!-- Cabecera con navegación -->
+      <div class="detalle-tarea__header">
+        <a routerLink="/tareas" class="btn btn--ghost">← Volver</a>
+        <div class="detalle-tarea__header-acciones">
+          <a [routerLink]="['/tareas/formulario', t.id]" class="btn btn--secundario">
+            ✏️ Editar
+          </a>
+        </div>
+      </div>
+
+      <!-- Tarjeta principal -->
+      <div class="detalle-tarea__card card"
+        [class.detalle-tarea__card--vencida]="esVencida()"
+        [class.detalle-tarea__card--urgente]="esUrgente() && !esVencida()">
+
+        <!-- Badges de estado/prioridad -->
+        <div class="detalle-tarea__badges">
+          <span class="badge badge--estado {{ ESTADOS_TAREA[t.estado].cssClass }}">
+            {{ ESTADOS_TAREA[t.estado].icon }} {{ ESTADOS_TAREA[t.estado].label }}
+          </span>
+          <span class="badge badge--prioridad {{ PRIORIDADES_TAREA[t.prioridad].cssClass }}">
+            {{ PRIORIDADES_TAREA[t.prioridad].icon }} {{ PRIORIDADES_TAREA[t.prioridad].label }}
+          </span>
+          @if (esVencida()) {
+            <span class="badge badge--alerta">🔴 Vencida</span>
+          }
+          @if (esUrgente() && !esVencida()) {
+            <span class="badge badge--urgente">⚡ Urgente</span>
+          }
+        </div>
+
+        <!-- Título -->
+        <h1 class="detalle-tarea__titulo">{{ t.titulo }}</h1>
+
+        <!-- Descripción -->
+        @if (t.descripcion) {
+          <p class="detalle-tarea__descripcion">{{ t.descripcion }}</p>
+        } @else {
+          <p class="detalle-tarea__sin-descripcion">Sin descripción.</p>
+        }
+
+        <!-- Grid de metadatos -->
+        <div class="detalle-tarea__meta-grid">
+          <div class="meta-field">
+            <span class="meta-field__label">📅 Fecha de creación</span>
+            <span class="meta-field__valor">{{ t.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+
+          @if (t.fechaVencimiento) {
+            <div class="meta-field" [class.meta-field--alerta]="esVencida()">
+              <span class="meta-field__label">⏰ Fecha de vencimiento</span>
+              <span class="meta-field__valor">
+                {{ t.fechaVencimiento | date:'dd/MM/yyyy' }}
+                @if (textoDias()) {
+                  <span class="meta-field__dias" [class.meta-field__dias--vencido]="esVencida()">
+                    — {{ textoDias() }}
+                  </span>
+                }
+              </span>
+            </div>
+          }
+
+          @if (t.fechaCompletada) {
+            <div class="meta-field">
+              <span class="meta-field__label">✅ Fecha completada</span>
+              <span class="meta-field__valor">{{ t.fechaCompletada | date:'dd/MM/yyyy' }}</span>
+            </div>
+          }
+
+          <div class="meta-field">
+            <span class="meta-field__label">🆔 ID</span>
+            <span class="meta-field__valor">#{{ t.id }}</span>
+          </div>
+        </div>
+
+        <!-- Etiquetas -->
+        @if (t.etiquetas && t.etiquetas.length > 0) {
+          <div class="detalle-tarea__etiquetas">
+            <span class="etiquetas__label">🏷️ Etiquetas:</span>
+            <div class="etiquetas__lista">
+              @for (etiqueta of t.etiquetas; track etiqueta) {
+                <span class="etiqueta">{{ etiqueta }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Tarjeta de usuario asignado -->
+      @if (usuarioAsignado(); as usuario) {
+        <div class="detalle-tarea__usuario card">
+          <h2 class="usuario__titulo">👤 Usuario asignado</h2>
+          <div class="usuario__card">
+            <div class="usuario__avatar">{{ usuario.avatar ?? '👤' }}</div>
+            <div class="usuario__info">
+              <h3 class="usuario__nombre">{{ usuario.nombre }} {{ usuario.apellido }}</h3>
+              <p class="usuario__email">{{ usuario.email }}</p>
+              <span class="rol-badge rol-badge--{{ usuario.rol }}">{{ usuario.rol | titlecase }}</span>
+            </div>
+            <a [routerLink]="['/usuarios', usuario.id]" class="btn btn--secundario usuario__link">
+              Ver perfil →
+            </a>
+          </div>
+        </div>
+      } @else {
+        <div class="detalle-tarea__sin-usuario card">
+          <span>👤</span>
+          <p>Esta tarea no tiene usuario asignado.</p>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,57 @@
+<div class="lista-usuarios">
+  <div class="lista-usuarios__header">
+    <h1 class="lista-usuarios__titulo">👥 Gestión de Usuarios</h1>
+    <div class="lista-usuarios__stats">
+      <span class="stat-badge stat-badge--total">Total: {{ usuarios().length }}</span>
+      <span class="stat-badge stat-badge--activos">Activos: {{ usuariosActivos().length }}</span>
+    </div>
+  </div>
+
+  <div class="lista-usuarios__filtros">
+    <button
+      class="filtro-btn"
+      [class.filtro-btn--activo]="filtroRol() === 'todos'"
+      (click)="cambiarFiltro('todos')">
+      Todos
+    </button>
+    @for (rol of roles; track rol) {
+      <button
+        class="filtro-btn"
+        [class.filtro-btn--activo]="filtroRol() === rol"
+        (click)="cambiarFiltro(rol)">
+        {{ rol | titlecase }}
+      </button>
+    }
+  </div>
+
+  @if (usuariosFiltrados().length === 0) {
+    <div class="lista-usuarios__empty">
+      <span class="empty-icon">🔍</span>
+      <p>No se encontraron usuarios con el filtro seleccionado.</p>
+    </div>
+  } @else {
+    <div class="lista-usuarios__grid">
+      @for (usuario of usuariosFiltrados(); track usuario.id) {
+        <div class="usuario-card" [class.usuario-card--inactivo]="!usuario.activo">
+          <div class="usuario-card__avatar">{{ usuario.avatar ?? '👤' }}</div>
+          <div class="usuario-card__info">
+            <h3 class="usuario-card__nombre">{{ usuario.nombre }} {{ usuario.apellido }}</h3>
+            <p class="usuario-card__email">{{ usuario.email }}</p>
+            <span class="usuario-card__rol rol-badge rol-badge--{{ usuario.rol }}">
+              {{ usuario.rol | titlecase }}
+            </span>
+          </div>
+          <div class="usuario-card__acciones">
+            <a [routerLink]="['/usuarios', usuario.id]" class="btn btn--icon btn--secundario" title="Ver perfil">👁️</a>
+            <span
+              class="estado-indicator"
+              [class.estado-indicator--activo]="usuario.activo"
+              [class.estado-indicator--inactivo]="!usuario.activo">
+              {{ usuario.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

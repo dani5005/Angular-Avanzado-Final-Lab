@@ -1,0 +1,170 @@
+<div class="lista-tareas">
+
+  <!-- Cabecera -->
+  <div class="lista-tareas__header">
+    <div class="lista-tareas__titulo-area">
+      <h1 class="lista-tareas__titulo">📋 Gestión de Tareas</h1>
+      <span class="lista-tareas__total-badge">
+        {{ tareasFiltradas().length }} tarea{{ tareasFiltradas().length !== 1 ? 's' : '' }}
+      </span>
+    </div>
+    <a routerLink="/tareas/nuevo" class="btn btn--primario">
+      ➕ Nueva Tarea
+    </a>
+  </div>
+
+  <!-- Filtros -->
+  <div class="lista-tareas__filtros-panel">
+    <!-- Búsqueda -->
+    <div class="filtro-grupo filtro-grupo--busqueda">
+      <label class="filtro-label" for="busqueda">🔍 Buscar</label>
+      <input
+        id="busqueda"
+        type="text"
+        class="filtro-input"
+        placeholder="Buscar por título o descripción..."
+        [value]="filtroBusqueda()"
+        (input)="onBusqueda($any($event.target).value)">
+    </div>
+
+    <!-- Estado -->
+    <div class="filtro-grupo">
+      <label class="filtro-label" for="filtroEstado">📊 Estado</label>
+      <select
+        id="filtroEstado"
+        class="filtro-select"
+        [ngModel]="filtroEstado()"
+        (ngModelChange)="onFiltroEstado($event)">
+        <option value="">Todos</option>
+        @for (estado of estados; track estado) {
+          <option [value]="estado">
+            {{ ESTADOS_TAREA[estado].icon }} {{ ESTADOS_TAREA[estado].label }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <!-- Prioridad -->
+    <div class="filtro-grupo">
+      <label class="filtro-label" for="filtroPrioridad">🎯 Prioridad</label>
+      <select
+        id="filtroPrioridad"
+        class="filtro-select"
+        [ngModel]="filtroPrioridad()"
+        (ngModelChange)="onFiltroPrioridad($event)">
+        <option value="">Todas</option>
+        @for (prioridad of prioridades; track prioridad) {
+          <option [value]="prioridad">
+            {{ PRIORIDADES_TAREA[prioridad].icon }} {{ PRIORIDADES_TAREA[prioridad].label }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <!-- Usuario -->
+    <div class="filtro-grupo">
+      <label class="filtro-label" for="filtroUsuario">👤 Usuario</label>
+      <select
+        id="filtroUsuario"
+        class="filtro-select"
+        [ngModel]="filtroUsuario()"
+        (ngModelChange)="onFiltroUsuario($event ? +$event : '')">
+        <option value="">Todos</option>
+        @for (usuario of usuarios(); track usuario.id) {
+          <option [value]="usuario.id">{{ usuario.nombre }} {{ usuario.apellido }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Limpiar filtros -->
+    @if (hayFiltrosActivos) {
+      <button class="btn btn--ghost filtro-limpiar" (click)="limpiarFiltros()">
+        ✕ Limpiar filtros
+      </button>
+    }
+  </div>
+
+  <!-- Estado de carga -->
+  @if (cargando()) {
+    <div class="lista-tareas__loading">
+      <div class="spinner"></div>
+      <p>Cargando tareas...</p>
+    </div>
+  }
+
+  <!-- Estado vacío -->
+  @else if (tareasFiltradas().length === 0) {
+    <div class="lista-tareas__empty">
+      <span class="empty-icon">📭</span>
+      @if (hayFiltrosActivos) {
+        <p>No se encontraron tareas con los filtros aplicados.</p>
+        <button class="btn btn--secundario" (click)="limpiarFiltros()">Limpiar filtros</button>
+      } @else {
+        <p>No hay tareas registradas aún.</p>
+        <a routerLink="/tareas/nuevo" class="btn btn--primario">Crear primera tarea</a>
+      }
+    </div>
+  }
+
+  <!-- Listado de tarjetas -->
+  @else {
+    <div class="lista-tareas__grid">
+      @for (tarea of tareasPaginadas(); track tarea.id) {
+        <app-tarea-card
+          [tarea]="tarea"
+          [nombreUsuario]="obtenerNombreUsuario(tarea.usuarioAsignadoId)"
+          (onVer)="verTarea($event)"
+          (onEditar)="editarTarea($event)"
+          (onEliminar)="solicitarEliminar($event.id)" />
+      }
+    </div>
+
+    <!-- Paginación -->
+    @if (totalPaginas() > 1) {
+      <nav class="lista-tareas__paginacion" aria-label="Paginación">
+        <button
+          class="pag-btn"
+          [disabled]="paginaActual() === 1"
+          (click)="irAPagina(paginaActual() - 1)"
+          aria-label="Página anterior">
+          ‹
+        </button>
+        @for (pagina of paginas(); track pagina) {
+          <button
+            class="pag-btn"
+            [class.pag-btn--activo]="pagina === paginaActual()"
+            (click)="irAPagina(pagina)"
+            [attr.aria-current]="pagina === paginaActual() ? 'page' : null">
+            {{ pagina }}
+          </button>
+        }
+        <button
+          class="pag-btn"
+          [disabled]="paginaActual() === totalPaginas()"
+          (click)="irAPagina(paginaActual() + 1)"
+          aria-label="Página siguiente">
+          ›
+        </button>
+        <span class="pag-info">
+          Página {{ paginaActual() }} de {{ totalPaginas() }}
+        </span>
+      </nav>
+    }
+  }
+
+  <!-- Modal de confirmación de eliminación -->
+  @if (confirmandoEliminar() !== null) {
+    <div class="modal-overlay" role="dialog" aria-modal="true" aria-label="Confirmar eliminación">
+      <div class="modal">
+        <h2 class="modal__titulo">⚠️ Confirmar eliminación</h2>
+        <p class="modal__texto">¿Estás seguro de que deseas eliminar esta tarea? Esta acción no se puede deshacer.</p>
+        <div class="modal__acciones">
+          <button class="btn btn--ghost" (click)="cancelarEliminar()">Cancelar</button>
+          <button class="btn btn--peligro" (click)="confirmarEliminar(confirmandoEliminar()!)">
+            🗑️ Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,209 @@
+.tareas-usuario {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+
+  // ─── Estadísticas rápidas ──────────────────────────────────────────────────
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+
+    @media (max-width: 600px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  // ─── Progreso ──────────────────────────────────────────────────────────────
+  &__progreso {
+    background: var(--color-bg-secondary);
+    border-radius: 0.5rem;
+    padding: 0.875rem 1rem;
+  }
+
+  // ─── Lista ─────────────────────────────────────────────────────────────────
+  &__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+    &::-webkit-scrollbar-track {
+      background: var(--color-bg-secondary);
+      border-radius: 2px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: var(--color-border);
+      border-radius: 2px;
+    }
+  }
+
+  // ─── Vacío ─────────────────────────────────────────────────────────────────
+  &__empty {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    color: var(--color-text-muted);
+    background: var(--color-bg-secondary);
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+
+    span { font-size: 1.5rem; }
+    p { margin: 0; }
+  }
+
+  // ─── Footer ────────────────────────────────────────────────────────────────
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+// ─── Mini Stat ────────────────────────────────────────────────────────────────
+.mini-stat {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  padding: 0.875rem;
+  text-align: center;
+
+  &__valor {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  &__label {
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  &--completadas .mini-stat__valor { color: #10b981; }
+  &--pendientes .mini-stat__valor { color: #f59e0b; }
+  &--vencidas .mini-stat__valor { color: #ef4444; }
+}
+
+// ─── Barra de progreso ────────────────────────────────────────────────────────
+.progreso {
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  &__label {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  &__valor {
+    font-size: 0.8rem;
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  &__barra {
+    height: 8px;
+    background: var(--color-border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  &__relleno {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-primary), #10b981);
+    border-radius: 999px;
+    transition: width 0.5s ease;
+    min-width: 4px;
+  }
+}
+
+// ─── Tarea Item ───────────────────────────────────────────────────────────────
+.tarea-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  transition: box-shadow 0.2s;
+
+  &:hover { box-shadow: var(--shadow-sm); }
+
+  &--vencida {
+    border-left: 3px solid #ef4444;
+    background: #fff5f5;
+  }
+
+  &--completada {
+    opacity: 0.65;
+    .tarea-item__titulo { text-decoration: line-through; }
+  }
+
+  &__indicador {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    width: 28px;
+    text-align: center;
+  }
+
+  &__contenido {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__titulo {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text);
+    margin: 0 0 0.25rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  &__fecha {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+
+    &--vencida { color: #ef4444; font-weight: 600; }
+  }
+
+  &__link {
+    flex-shrink: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+}
+
+// ─── Mini badge ───────────────────────────────────────────────────────────────
+.mini-badge {
+  font-size: 0.7rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  font-weight: 600;
+
+  &.prioridad-baja { background: #f3f4f6; color: #374151; }
+  &.prioridad-media { background: #fef3c7; color: #92400e; }
+  &.prioridad-alta { background: #ffedd5; color: #9a3412; }
+  &.prioridad-urgente { background: #fee2e2; color: #991b1b; }
+}

@@ -1,0 +1,208 @@
+<div class="formulario-tarea">
+
+  <!-- Cabecera -->
+  <div class="formulario-tarea__header">
+    <a routerLink="/tareas" class="btn btn--ghost">← Volver</a>
+    <h1 class="formulario-tarea__titulo">
+      {{ modoEdicion() ? '✏️ Editar Tarea' : '➕ Nueva Tarea' }}
+    </h1>
+  </div>
+
+  <!-- Cargando (modo edición) -->
+  @if (cargando()) {
+    <div class="formulario-tarea__loading">
+      <div class="spinner"></div>
+      <p>Cargando datos de la tarea...</p>
+    </div>
+  } @else {
+    <div class="formulario-tarea__layout">
+
+      <!-- Formulario principal -->
+      <form
+        class="formulario-tarea__form card"
+        [formGroup]="form"
+        (ngSubmit)="onSubmit()"
+        novalidate>
+
+        <!-- Título -->
+        <div class="campo" [class.campo--error]="tieneError('titulo')">
+          <label class="campo__label" for="titulo">
+            Título <span class="campo__requerido">*</span>
+          </label>
+          <input
+            id="titulo"
+            type="text"
+            class="campo__input"
+            formControlName="titulo"
+            [placeholder]="'Ej: Implementar módulo de autenticación'">
+          <div class="campo__contador">{{ longitudTitulo }}/{{ MAX_TITULO }}</div>
+          @if (tieneError('titulo')) {
+            <div class="campo__errores">
+              @if (tieneErrorTipo('titulo', 'required')) {
+                <span class="campo__error">El título es obligatorio.</span>
+              }
+              @if (tieneErrorTipo('titulo', 'minlength')) {
+                <span class="campo__error">Mínimo {{ MIN_TITULO }} caracteres.</span>
+              }
+              @if (tieneErrorTipo('titulo', 'maxlength')) {
+                <span class="campo__error">Máximo {{ MAX_TITULO }} caracteres.</span>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Descripción -->
+        <div class="campo">
+          <label class="campo__label" for="descripcion">Descripción</label>
+          <textarea
+            id="descripcion"
+            class="campo__input campo__input--textarea"
+            formControlName="descripcion"
+            rows="3"
+            placeholder="Describe detalladamente la tarea..."></textarea>
+        </div>
+
+        <!-- Estado y Prioridad (fila) -->
+        <div class="campo-fila">
+          <div class="campo" [class.campo--error]="tieneError('estado')">
+            <label class="campo__label" for="estado">
+              Estado <span class="campo__requerido">*</span>
+            </label>
+            <select id="estado" class="campo__input" formControlName="estado">
+              @for (estado of estados; track estado) {
+                <option [value]="estado">
+                  {{ ESTADOS_TAREA[estado].icon }} {{ ESTADOS_TAREA[estado].label }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="campo" [class.campo--error]="tieneError('prioridad')">
+            <label class="campo__label" for="prioridad">
+              Prioridad <span class="campo__requerido">*</span>
+            </label>
+            <select id="prioridad" class="campo__input" formControlName="prioridad">
+              @for (prioridad of prioridades; track prioridad) {
+                <option [value]="prioridad">
+                  {{ PRIORIDADES_TAREA[prioridad].icon }} {{ PRIORIDADES_TAREA[prioridad].label }}
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <!-- Error de fecha completada (nivel grupo) -->
+        @if (errorFechaCompletada) {
+          <div class="campo__error campo__error--grupo">
+            ⚠️ Si el estado es "Completada", la fecha de completado es obligatoria.
+          </div>
+        }
+
+        <!-- Fechas (fila) -->
+        <div class="campo-fila">
+          <div class="campo" [class.campo--error]="tieneError('fechaVencimiento') || errorFechaPasada">
+            <label class="campo__label" for="fechaVencimiento">Fecha de vencimiento</label>
+            <input
+              id="fechaVencimiento"
+              type="date"
+              class="campo__input"
+              formControlName="fechaVencimiento">
+            @if (errorFechaPasada) {
+              <span class="campo__error">⚠️ La fecha debe ser futura. No se puede guardar con fecha pasada.</span>
+            }
+          </div>
+
+          <div class="campo" [class.campo--error]="tieneError('fechaCompletada')">
+            <label class="campo__label" for="fechaCompletada">
+              Fecha completada
+              @if (form.get('estado')?.value === EstadoTarea.COMPLETADA) {
+                <span class="campo__requerido">*</span>
+              }
+            </label>
+            <input
+              id="fechaCompletada"
+              type="date"
+              class="campo__input"
+              formControlName="fechaCompletada">
+          </div>
+        </div>
+
+        <!-- Usuario asignado -->
+        <div class="campo">
+          <label class="campo__label" for="usuarioAsignadoId">Usuario asignado</label>
+          <select id="usuarioAsignadoId" class="campo__input" formControlName="usuarioAsignadoId">
+            <option value="">— Sin asignar —</option>
+            @for (usuario of usuarios(); track usuario.id) {
+              <option [value]="usuario.id">
+                {{ usuario.avatar ?? '👤' }} {{ usuario.nombre }} {{ usuario.apellido }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <!-- Etiquetas -->
+        <div class="campo">
+          <label class="campo__label" for="etiquetas">Etiquetas</label>
+          <input
+            id="etiquetas"
+            type="text"
+            class="campo__input"
+            formControlName="etiquetas"
+            placeholder="ej: frontend, urgente, api (separadas por comas)">
+          <span class="campo__ayuda">Separa las etiquetas con comas.</span>
+        </div>
+
+        <!-- Acciones del formulario -->
+        <div class="formulario-tarea__acciones">
+          <a routerLink="/tareas" class="btn btn--ghost">Cancelar</a>
+          <button
+            type="submit"
+            class="btn btn--primario"
+            [disabled]="enviando()">
+            @if (enviando()) {
+              <span class="spinner-sm"></span> Guardando...
+            } @else {
+              {{ modoEdicion() ? '💾 Actualizar' : '➕ Crear Tarea' }}
+            }
+          </button>
+        </div>
+      </form>
+
+      <!-- Panel de previsualización -->
+      <aside class="formulario-tarea__preview card">
+        <h2 class="preview__titulo">👁️ Vista previa</h2>
+        <div class="preview__card">
+          <div class="preview__badges">
+            @if (estadoActual()) {
+              <span class="badge badge--estado {{ estadoActual()!.cssClass }}">
+                {{ estadoActual()!.icon }} {{ estadoActual()!.label }}
+              </span>
+            }
+            @if (prioridadActual()) {
+              <span class="badge badge--prioridad {{ prioridadActual()!.cssClass }}">
+                {{ prioridadActual()!.icon }} {{ prioridadActual()!.label }}
+              </span>
+            }
+          </div>
+          <h3 class="preview__nombre">
+            {{ tituloPreview() || 'Título de la tarea...' }}
+          </h3>
+          @if (form.get('descripcion')?.value) {
+            <p class="preview__desc">{{ form.get('descripcion')?.value }}</p>
+          }
+          @if (form.get('usuarioAsignadoId')?.value) {
+            @for (u of usuarios(); track u.id) {
+              @if (u.id === +form.get('usuarioAsignadoId')!.value) {
+                <p class="preview__meta">👤 {{ u.nombre }} {{ u.apellido }}</p>
+              }
+            }
+          }
+        </div>
+
+        <div class="preview__info">
+          <p>ℹ️ La vista previa se actualiza en tiempo real mientras rellenas el formulario.</p>
+        </div>
+      </aside>
+    </div>
+  }
+</div>

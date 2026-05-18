@@ -1,0 +1,50 @@
+@if (usuario(); as u) {
+  <div class="detalle-usuario">
+    <div class="detalle-usuario__header">
+      <a routerLink="/usuarios" class="btn btn--ghost">← Volver</a>
+      <div class="detalle-usuario__avatar">{{ u.avatar ?? '👤' }}</div>
+      <div class="detalle-usuario__info">
+        <h1>{{ u.nombre }} {{ u.apellido }}</h1>
+        <p class="email">{{ u.email }}</p>
+        <span class="rol-badge rol-badge--{{ u.rol }}">{{ u.rol | titlecase }}</span>
+        <span class="estado-indicator" [class.estado-indicator--activo]="u.activo">
+          {{ u.activo ? '✅ Activo' : '❌ Inactivo' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="detalle-usuario__stats">
+      <div class="stat-card">
+        <span class="stat-card__value">{{ estadisticas().total }}</span>
+        <span class="stat-card__label">Total</span>
+      </div>
+      <div class="stat-card stat-card--completadas">
+        <span class="stat-card__value">{{ estadisticas().completadas }}</span>
+        <span class="stat-card__label">Completadas</span>
+      </div>
+      <div class="stat-card stat-card--pendientes">
+        <span class="stat-card__value">{{ estadisticas().pendientes }}</span>
+        <span class="stat-card__label">Pendientes</span>
+      </div>
+      <div class="stat-card stat-card--tasa">
+        <span class="stat-card__value">{{ estadisticas().tasaCompletitud }}%</span>
+        <span class="stat-card__label">Completitud</span>
+      </div>
+    </div>
+
+    <div class="detalle-usuario__tareas">
+      <h2>📋 Tareas asignadas</h2>
+      @if (tareasDelUsuario().length === 0) {
+        <p class="empty-msg">Este usuario no tiene tareas asignadas.</p>
+      } @else {
+        <app-tareas-usuario-list [usuarioId]="u.id" />
+      }
+    </div>
+  </div>
+} @else {
+  <div class="not-found">
+    <span>❌</span>
+    <p>Usuario no encontrado.</p>
+    <a routerLink="/usuarios" class="btn btn--primario">Volver al listado</a>
+  </div>
+}

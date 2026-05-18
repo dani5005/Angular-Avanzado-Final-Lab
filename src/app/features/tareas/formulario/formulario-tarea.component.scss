@@ -1,0 +1,258 @@
+.formulario-tarea {
+  padding: 1.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  &__titulo {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    margin: 0;
+  }
+
+  &__layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 1.5rem;
+    align-items: start;
+
+    @media (max-width: 1023px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  &__acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--color-border);
+  }
+
+  &__loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 4rem;
+    color: var(--color-text-muted);
+  }
+
+  &__preview {
+    position: sticky;
+    top: 80px;
+
+    @media (max-width: 1023px) {
+      position: static;
+    }
+  }
+}
+
+// ─── Campos de formulario ─────────────────────────────────────────────────────
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+
+  &__label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  &__requerido {
+    color: #ef4444;
+    margin-left: 0.125rem;
+  }
+
+  &__input {
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 0.9rem;
+    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    font-family: inherit;
+
+    &:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-light);
+    }
+
+    &--textarea {
+      resize: vertical;
+      min-height: 80px;
+      line-height: 1.5;
+    }
+  }
+
+  &__contador {
+    text-align: right;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  &__errores {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  &__error {
+    font-size: 0.8rem;
+    color: #ef4444;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+
+    &--grupo {
+      background: #fee2e2;
+      padding: 0.625rem 0.875rem;
+      border-radius: 0.375rem;
+      border: 1px solid #fca5a5;
+    }
+  }
+
+  &__ayuda {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  &--error {
+    .campo__input {
+      border-color: #ef4444;
+      &:focus { box-shadow: 0 0 0 3px #fee2e2; }
+    }
+  }
+}
+
+.campo-fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ─── Preview ──────────────────────────────────────────────────────────────────
+.preview {
+  &__titulo {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0 0 1rem;
+    color: var(--color-text);
+  }
+
+  &__card {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    min-height: 120px;
+  }
+
+  &__badges {
+    display: flex;
+    gap: 0.375rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+  }
+
+  &__nombre {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0 0 0.5rem;
+  }
+
+  &__desc {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin: 0 0 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &__meta {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  &__info {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    font-size: 0.8rem;
+    color: #0369a1;
+    line-height: 1.5;
+
+    p { margin: 0; }
+  }
+}
+
+// ─── Badges (reutilizadas) ────────────────────────────────────────────────────
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &--estado {
+    &.estado-pendiente { background: #fef3c7; color: #92400e; }
+    &.estado-en-progreso { background: #dbeafe; color: #1e40af; }
+    &.estado-completada { background: #d1fae5; color: #065f46; }
+    &.estado-cancelada { background: #fee2e2; color: #991b1b; }
+  }
+
+  &--prioridad {
+    &.prioridad-baja { background: #f3f4f6; color: #374151; }
+    &.prioridad-media { background: #fef3c7; color: #92400e; }
+    &.prioridad-alta { background: #ffedd5; color: #9a3412; }
+    &.prioridad-urgente { background: #fee2e2; color: #991b1b; }
+  }
+}
+
+// ─── Spinner ──────────────────────────────────────────────────────────────────
+.spinner-sm {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

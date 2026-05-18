@@ -1,0 +1,88 @@
+<div class="tareas-usuario">
+
+  <!-- Estadísticas rápidas -->
+  <div class="tareas-usuario__stats">
+    <div class="mini-stat">
+      <span class="mini-stat__valor">{{ estadisticas().total }}</span>
+      <span class="mini-stat__label">Total</span>
+    </div>
+    <div class="mini-stat mini-stat--completadas">
+      <span class="mini-stat__valor">{{ estadisticas().completadas }}</span>
+      <span class="mini-stat__label">✅ Completadas</span>
+    </div>
+    <div class="mini-stat mini-stat--pendientes">
+      <span class="mini-stat__valor">{{ estadisticas().pendientes + estadisticas().enProgreso }}</span>
+      <span class="mini-stat__label">⏳ Pendientes</span>
+    </div>
+    <div class="mini-stat mini-stat--vencidas">
+      <span class="mini-stat__valor">{{ estadisticas().vencidas }}</span>
+      <span class="mini-stat__label">🔴 Vencidas</span>
+    </div>
+  </div>
+
+  <!-- Barra de progreso de completitud -->
+  @if (estadisticas().total > 0) {
+    <div class="tareas-usuario__progreso">
+      <div class="progreso__header">
+        <span class="progreso__label">Tasa de completitud</span>
+        <span class="progreso__valor">{{ tasaCompletitud() }}%</span>
+      </div>
+      <div class="progreso__barra" role="progressbar"
+        [attr.aria-valuenow]="tasaCompletitud()"
+        aria-valuemin="0"
+        aria-valuemax="100">
+        <div
+          class="progreso__relleno"
+          [style.width.%]="tasaCompletitud()">
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Lista de tareas -->
+  @if (tareas().length === 0) {
+    <div class="tareas-usuario__empty">
+      <span>📭</span>
+      <p>No hay tareas asignadas a este usuario.</p>
+    </div>
+  } @else {
+    <div class="tareas-usuario__lista">
+      @for (tarea of tareas(); track tarea.id) {
+        <div
+          class="tarea-item"
+          [class.tarea-item--vencida]="esVencida(tarea)"
+          [class.tarea-item--completada]="tarea.estado === 'completada'">
+
+          <div class="tarea-item__indicador {{ ESTADOS_TAREA[tarea.estado].cssClass }}">
+            {{ ESTADOS_TAREA[tarea.estado].icon }}
+          </div>
+
+          <div class="tarea-item__contenido">
+            <p class="tarea-item__titulo">{{ tarea.titulo }}</p>
+            <div class="tarea-item__meta">
+              <span class="mini-badge {{ PRIORIDADES_TAREA[tarea.prioridad].cssClass }}">
+                {{ PRIORIDADES_TAREA[tarea.prioridad].icon }} {{ PRIORIDADES_TAREA[tarea.prioridad].label }}
+              </span>
+              @if (tarea.fechaVencimiento) {
+                <span class="tarea-item__fecha" [class.tarea-item__fecha--vencida]="esVencida(tarea)">
+                  📅 {{ tarea.fechaVencimiento | date:'dd/MM/yyyy' }}
+                </span>
+              }
+            </div>
+          </div>
+
+          <a
+            [routerLink]="['/tareas/detalle', tarea.id]"
+            class="btn btn--icon btn--ghost tarea-item__link"
+            title="Ver detalle">
+            →
+          </a>
+        </div>
+      }
+    </div>
+
+    <div class="tareas-usuario__footer">
+      <a routerLink="/tareas" class="btn btn--ghost btn--sm">Ver todas las tareas →</a>
+    </div>
+  }
+</div>

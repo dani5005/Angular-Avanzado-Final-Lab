@@ -1,0 +1,89 @@
+<article
+  class="tarea-card"
+  [class.tarea-card--vencida]="esVencida"
+  [class.tarea-card--urgente]="esUrgente && !esVencida"
+  [class.tarea-card--completada]="tarea().estado === 'completada'"
+  [attr.aria-label]="tarea().titulo">
+
+  <!-- Cabecera de la tarjeta -->
+  <div class="tarea-card__header">
+    <div class="tarea-card__badges">
+      <span
+        class="badge badge--estado {{ ESTADOS_TAREA[tarea().estado].cssClass }}">
+        {{ ESTADOS_TAREA[tarea().estado].icon }}
+        {{ ESTADOS_TAREA[tarea().estado].label }}
+      </span>
+      <span
+        class="badge badge--prioridad {{ PRIORIDADES_TAREA[tarea().prioridad].cssClass }}">
+        {{ PRIORIDADES_TAREA[tarea().prioridad].icon }}
+        {{ PRIORIDADES_TAREA[tarea().prioridad].label }}
+      </span>
+    </div>
+    @if (esVencida) {
+      <span class="tarea-card__vencida-badge">🔴 Vencida</span>
+    }
+  </div>
+
+  <!-- Título -->
+  <h3 class="tarea-card__titulo">{{ tarea().titulo }}</h3>
+
+  <!-- Descripción -->
+  @if (tarea().descripcion) {
+    <p class="tarea-card__descripcion">{{ tarea().descripcion }}</p>
+  }
+
+  <!-- Metadatos -->
+  <div class="tarea-card__meta">
+    <!-- Usuario asignado -->
+    <div class="meta-item">
+      <span class="meta-item__icon">👤</span>
+      <span class="meta-item__valor">{{ nombreUsuario() }}</span>
+    </div>
+
+    <!-- Fecha de vencimiento -->
+    @if (tarea().fechaVencimiento) {
+      <div class="meta-item" [class.meta-item--alerta]="esVencida">
+        <span class="meta-item__icon">📅</span>
+        <span class="meta-item__valor">
+          {{ tarea().fechaVencimiento | date:'dd/MM/yyyy' }}
+          @if (textoDias) {
+            <span class="meta-item__dias" [class.meta-item__dias--vencido]="esVencida">
+              ({{ textoDias }})
+            </span>
+          }
+        </span>
+      </div>
+    }
+
+    <!-- Etiquetas -->
+    @if (tarea().etiquetas && tarea().etiquetas!.length > 0) {
+      <div class="meta-item meta-item--etiquetas">
+        @for (etiqueta of tarea().etiquetas!; track etiqueta) {
+          <span class="etiqueta">{{ etiqueta }}</span>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Acciones -->
+  <div class="tarea-card__acciones">
+    <button
+      class="btn btn--icon btn--ghost"
+      title="Ver detalle"
+      (click)="onVer.emit(tarea())">
+      👁️ Ver
+    </button>
+    <button
+      class="btn btn--icon btn--secundario"
+      title="Editar tarea"
+      (click)="onEditar.emit(tarea())">
+      ✏️ Editar
+    </button>
+    <button
+      class="btn btn--icon btn--peligro-ghost"
+      title="Eliminar tarea"
+      (click)="onEliminar.emit(tarea())">
+      🗑️
+    </button>
+  </div>
+</article>
